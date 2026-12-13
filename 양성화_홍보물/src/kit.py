@@ -150,7 +150,7 @@ def path(sh, pts, color=INK, w=1.5, end=None, dash=None, size="med"):
 
 
 # ── 텍스트 ─────────────────────────────────────
-def _font(run, size, bold, color, italic=False):
+def _font(run, size, bold, color, italic=False, font=None):
     f = run.font
     f.size = Pt(size); f.bold = bold; f.italic = italic
     f.color.rgb = rgb(color)
@@ -160,14 +160,14 @@ def _font(run, size, bold, color, italic=False):
         el = rPr.find(qn(tag))
         if el is None:
             el = etree.SubElement(rPr, qn(tag))
-        el.set("typeface", FONT)
+        el.set("typeface", font or FONT)
 
 
 TOKEN = re.compile(r"(\*\*|\^\^)")
 
 
 def fill_tf(tf, text, size=13, color=INK, bold=False, align="l", anchor="t", acc=None, spacing=1.08,
-            margin=(0.6, 0.3), para_space=0):
+            margin=(0.6, 0.3), para_space=0, font=None, hfont=None):
     """text: '\n'으로 문단 구분. **굵게**, ^^강조색^^ 지원."""
     tf.word_wrap = True
     tf.auto_size = None
@@ -191,14 +191,16 @@ def fill_tf(tf, text, size=13, color=INK, bold=False, align="l", anchor="t", acc
             if not part:
                 continue
             r = p.add_run(); r.text = part
-            _font(r, size, b, (acc or color) if a else color)
+            # hfont: **굵게** 부분에 쓸 별도 글꼴(예: 제목용 ExtraBold)
+            _font(r, size, b and not hfont, (acc or color) if a else color, font=(hfont if (b and hfont) else font))
     return tf
 
 
 def text(sh, x, y, w, h, t, size=13, color=INK, bold=False, align="l", anchor="t", acc=None, spacing=1.08,
-         name=None, para_space=0, margin=(0.6, 0.3)):
+         name=None, para_space=0, margin=(0.6, 0.3), font=None, hfont=None):
     tb = sh.add_textbox(Mm(x), Mm(y), Mm(w), Mm(h))
-    fill_tf(tb.text_frame, t, size, color, bold, align, anchor, acc, spacing, margin=margin, para_space=para_space)
+    fill_tf(tb.text_frame, t, size, color, bold, align, anchor, acc, spacing, margin=margin, para_space=para_space,
+            font=font, hfont=hfont)
     if name:
         tb.name = name
     return tb
@@ -512,3 +514,59 @@ def ic_hammer(sh, x, y, s, name="공사"):
     rect(S, x + s * .44, y + s * .3, s * .12, s * .7, "B98E58", INK, lw=1, rot=35)
     rect(S, x + s * .22, y + s * .12, s * .5, s * .2, "8A94A0", INK, lw=1, rot=35)
     return g
+
+
+# ── Phosphor 아이콘(MIT) → PPT 벡터 도형 ─────────────────
+from pathlib import Path as _P
+_ICON_DIR = _P(__file__).resolve().parent.parent / "assets" / "icons"
+_ICON_CACHE = {}
+
+
+def _icon_contours(name, steps=10):
+    """SVG path를 꼭짓점 목록(256 단위)들로 변환. 곡선은 steps개 점으로 근사."""
+    if name in _ICON_CACHE:
+        return _ICON_CACHE[name]
+    from svgpathtools import svg2paths
+    paths, _ = svg2paths(str(_ICON_DIR / f"{name}.svg"))
+    contours = []
+    for pth in paths:
+        for sub in pth.continuous_subpaths():
+            pts = [sub[0].start]
+            for seg in sub:
+                n = 1 if type(seg).__name__ == "Line" else steps
+                pts += [seg.point(k / n) for k in range(1, n + 1)]
+            contours.append([(p.real, p.imag) for p in pts])
+    _ICON_CACHE[name] = contours
+    return contours
+
+
+def icon(sh, name, x, y, s, color=NAVY, name_kr=None):
+    """한 변 s(mm) 정사각형 안에 아이콘을 채운 벡터 도형 1개로 그린다(구멍 포함)."""
+    cs = _icon_contours(name)
+    k = Mm(s) / 256.0
+    ff = sh.build_freeform(cs[0][0][0], cs[0][0][1], scale=k)
+    for i, c in enumerate(cs):
+        if i:
+            ff.move_to(c[0][0], c[0][1])
+        ff.add_line_segments(c[1:], close=True)
+    shp = ff.convert_to_shape(Mm(x), Mm(y))
+    _nostyle(shp)
+    shp.fill.solid(); shp.fill.fore_color.rgb = rgb(color)
+    shp.line.fill.background()
+    shp.name = name_kr or name
+    return shp
+
+
+def badge(sh, name, x, y, s, color=NAVY, bg=None, ratio=0.58, name_kr=None):
+    """원형 배지 + 아이콘. bg 없으면 color의 연한 톤."""
+    g = group(sh, name_kr or name)
+    oval(g.shapes, x, y, s, s, bg or tint(color))
+    i = s * ratio
+    icon(g.shapes, name, x + (s - i) / 2, y + (s - i) / 2, i, color)
+    return g
+
+
+def tint(h, t=0.85):
+    r, g_, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    f = lambda v: int(v + (255 - v) * t)
+    return f"{f(r):02X}{f(g_):02X}{f(b):02X}"
