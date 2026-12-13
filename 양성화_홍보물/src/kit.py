@@ -163,6 +163,7 @@ def _font(run, size, bold, color, italic=False, font=None):
         el.set("typeface", font or FONT)
 
 
+EXACT = False  # True면 줄간격을 pt 고정값으로(글꼴이 달라도 줄 높이가 같음)
 TOKEN = re.compile(r"(\*\*|\^\^)")
 
 
@@ -180,7 +181,7 @@ def fill_tf(tf, text, size=13, color=INK, bold=False, align="l", anchor="t", acc
     for i, ptxt in enumerate(paras):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = al
-        p.line_spacing = spacing
+        p.line_spacing = Pt(round(size * spacing * 1.12, 1)) if EXACT else spacing
         if para_space and i > 0:
             p.space_before = Pt(para_space)
         for part in TOKEN.split(ptxt):
