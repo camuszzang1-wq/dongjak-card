@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
 OUT = ROOT / "out"
 OUT.mkdir(exist_ok=True)
+
+
+def CH(name):
+    """캐릭터 그림: 캔바 장면(assets/canva)이 있으면 그것을, 없으면 SVG 그림을 쓴다."""
+    c = A / "canva" / f"{name}.png"
+    return c if c.exists() else A / f"{name}.png"
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "v1"
 
 prs = Presentation()
@@ -52,7 +58,7 @@ def page1():
         box(S, px + 2.5, 42.5, 24, 6, f"{tag} · 예시", NAVY, None, size=11, color=WHITE, bold=True, r=0.5)
 
     # A집: 단독주택 + 옥상방
-    pic(S, A / "grandpa_photo.png", 13, 54, h=43)
+    pic(S, CH("grandpa_photo"), 13, 54, h=43)
     g = group(S, "A집 그림"); G = g.shapes
     rect(G, 52, 74, 42, 20, RES_L, INK)                       # 2층 주택 본체(주거용)
     rect(G, 52, 84, 42, 0.01, None, INK, lw=0.75)
@@ -78,7 +84,7 @@ def page1():
     poly(G, [(135, 84), (131, 84), (134, 92)], "F6C6D3", None)
     rect(G, 150, 85, 7, 9, WHITE, INK, lw=0.75)
     line(G, 114, 94, 166, 94, INK, 1.5)
-    pic(S, A / "grandma_box.png", 166, 54, h=43)
+    pic(S, CH("grandma_box"), 166, 54, h=43)
     bubble(S, 137, 43.5, 56, 13, "가게로 허가받은 1층,\n지금은 여기서 살아요.", (180, 59), size=12)
 
     # ── 확인 대상 4가지 ──

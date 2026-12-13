@@ -46,7 +46,7 @@ def page2():
         text(S, cx, cy + 42, cw, 11.5, what, 12, INK, align="c", spacing=1.0)
 
     # ── 위반면적 포함 (덧셈 구조) ──
-    pic(S, A / "architect_tape.png", 10, 104, h=38)
+    pic(S, CH("architect_tape"), 10, 104, h=38)
     text(S, 44, 104, 150, 7, "위반면적도 **포함**해서 잽니다", 14, NAVY)
     ya = 112
     b1 = rect(S, 44, ya, 36, 11, RES_L, INK)
@@ -127,7 +127,7 @@ def page2():
 
     # ── 과태료 ──
     head(S, 12, 256, 186, "과태료는 이렇게 정해요")
-    pic(S, A / "grandpa_bill.png", 12, 266, h=27)
+    pic(S, CH("grandpa_bill"), 12, 266, h=27)
     for i in range(5):
         ic_bill(S, 38 + i * 6.3, 268, 9, name=f"이행강제금 {i+1}회")
     text(S, 36, 278, 48, 7, "이행강제금 **5회분** 기준", 13, INK)
@@ -154,7 +154,7 @@ def page3():
 
     ic_calendar(S, 13, 48, 10)
     text(S, 25, 47.5, 75, 11, "목적: **2023.12.31 당시\n사실상 완공**됐음을 확인", 12, INK, spacing=1.0)
-    pic(S, A / "grandpa_magnifier.png", 12, 59, h=36)
+    pic(S, CH("grandpa_magnifier"), 12, 59, h=36)
     bubble(S, 52, 63, 46, 15, "그때 고지서랑\n공사 사진이\n어디 있더라…", (44, 72), size=11.5)
 
     items = [
@@ -177,7 +177,7 @@ def page3():
          11, INK, spacing=1.0, anchor="m")
 
     # 오른쪽: 건축사 서류
-    pic(S, A / "architect_drawing.png", 150, 48, h=42)
+    pic(S, CH("architect_drawing"), 150, 48, h=42)
     bubble(S, 113, 52, 38, 15, "현장을 조사하고\n도면과 신고서를\n작성해요", (152, 66), size=11.5)
     docs = [
         (ic_drawing, "**설계도서**\n(건축사가 작성)"),
@@ -229,7 +229,7 @@ def page3():
     ic_stack(S, 92, 240, 22, NAVY)
     text(S, 73, 263, 60, 12, "특정건축물 양성화\n**신고서류 묶음**", 13, NAVY, align="c", spacing=1.0)
     line(S, 116, 251, 136, 251, INK, 2, end="triangle")
-    pic(S, A / "grandma_handing.png", 135, 238, h=32)
+    pic(S, CH("grandma_handing"), 135, 238, h=32)
     ic_building(S, 176, 245, 18)
     text(S, 162, 265, 36, 12, "소유자가\n**구청에 신고**", 12.5, INK, align="c", spacing=1.0)
     rrect(S, 12, 245, 74, 30, PAPER, None, r=0.1)
